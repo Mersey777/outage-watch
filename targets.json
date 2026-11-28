@@ -1,0 +1,11 @@
+{
+  "vendors": [
+    {"name": "GitHub", "url": "https://www.githubstatus.com/api/v2/summary.json"}
+  ],
+  "http": [
+    {"name": "GitHub API", "url": "https://api.github.com", "warn_ms": 1500}
+  ],
+  "tls": [
+    {"name": "GitHub TLS", "host": "github.com", "port": 443}
+  ]
+}
