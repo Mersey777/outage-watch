@@ -1,0 +1,18 @@
+{
+  "bf93296b7d531a779c0afb259824604f1dab9099bcf656a550f0878ab549ce84": {
+    "name": "Asher Sta. Ana",
+    "role": "Lead Developer"
+  },
+  "98e50f26776e448462e2e52c64b58d72648daf4c82b418b9dec26da9150189b0": {
+    "name": "Chylle Frias",
+    "role": "Recorder and UI Designer"
+  },
+  "f61ce2169d158fc2081cb61148fc9e1fe99f64a69082eb9fd95e84f4fe103bb2": {
+    "name": "Matthew Magtoto",
+    "role": "Scrum Leader"
+  },
+  "6d259cc4301885a174b6bd0903ec8bfebeacd8f460527b388d7181a19f4804c6": {
+    "name": "Shane Cruz",
+    "role": "QA/Testing Engineer"
+  }
+}
