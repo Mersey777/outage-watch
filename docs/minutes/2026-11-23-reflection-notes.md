@@ -49,5 +49,5 @@ Each member's written answer, summarised. The briefing planned this file as
 - **Process problem:** the template PR (#25) merged before the minutes were in, so a follow-up
   PR (#26) was needed, which also fixed the "Closes # / Part of #" hint.
 - **Accountability:** owned the minutes and the evidence folder.
-- **Decisions recorded:** moving the submission to Monday; recording the demo in one session.
+- **Decisions recorded:** moving the submission to Monday; recording the demo in one session (her wording; the recording-session minutes show what happened after the call).
 - **Lesson:** write things down as they happen, and keep them honest.
