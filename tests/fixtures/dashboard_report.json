@@ -1,0 +1,22 @@
+{
+  "results": [
+    {
+      "probe": "http", "module": "http_health", "title": "HTTP health and latency",
+      "owner": "Matthew", "name": "GitHub API", "severity": 1,
+      "detail": "HTTP 200 in 2140 ms (warn at 1500 ms)"
+    },
+    {
+      "probe": "tls", "module": "tls_expiry", "title": "TLS certificate expiry",
+      "owner": "Shane", "name": "GitHub TLS", "severity": 0,
+      "detail": "Certificate valid for 74 more days"
+    },
+    {
+      "probe": "vendors", "module": "vendor_status", "title": "Vendor status pages",
+      "owner": "Asher", "name": "GitHub", "severity": 2,
+      "detail": "Major outage: Actions, Webhooks"
+    }
+  ],
+  "errors": [
+    {"module": "dns_lookup", "error": "TimeoutError: no answer after 5 s"}
+  ]
+}
