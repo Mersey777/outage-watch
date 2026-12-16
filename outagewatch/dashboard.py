@@ -8,6 +8,7 @@ Exit code 1 means a probe broke or targets.json is invalid, as in python -m outa
 import argparse
 import json
 import sys
+from datetime import datetime, timedelta, timezone
 
 from rich.console import Console
 from rich.panel import Panel
@@ -20,6 +21,7 @@ from outagewatch.targets import DEFAULT_PATH, TargetsError, load_targets
 STYLES = {OK: "green", WARN: "yellow", CRITICAL: "bold red"}
 COLUMNS = ("Status", "Target", "Probe", "Owner", "Detail")
 TITLE = "Outage Watch: shift dashboard"
+MANILA = timezone(timedelta(hours=8))  # the team's time zone; no daylight saving
 
 
 def sort_worst_first(results):
@@ -35,7 +37,7 @@ def make_row(item):
 
 
 def build_table(results, title):
-    table = Table(*COLUMNS, title=title, title_style="bold")
+    table = Table(*COLUMNS, title=title, title_style="bold", min_width=len(title) + 4)
     for item in sort_worst_first(results):
         cells, style = make_row(item)
         table.add_row(*cells, style=style)
@@ -55,8 +57,17 @@ def summary(report):
     return ", ".join(counts) + f", {errors} probe error" + ("" if errors == 1 else "s")
 
 
-def render(report, console, fixture=False):
-    title = f"{TITLE} (FIXTURE: saved report, not live)" if fixture else TITLE
+def make_title(fixture=False, checked_at=None):
+    """A saved report says FIXTURE; a live run says when it was checked."""
+    if fixture:
+        return f"{TITLE} (FIXTURE: saved report, not live)"
+    if checked_at:
+        return f"{TITLE}, checked {checked_at:%Y-%m-%d %H:%M:%S} Manila time"
+    return TITLE
+
+
+def render(report, console, fixture=False, checked_at=None):
+    title = make_title(fixture, checked_at)
     if report["results"]:
         console.print(build_table(report["results"], title))
     else:
@@ -88,7 +99,8 @@ def main(argv=None, console=None):
     except TargetsError as err:
         print(err, file=sys.stderr)
         return 1
-    render(report, console or make_console(), fixture=bool(args.report))
+    checked_at = None if args.report else datetime.now(MANILA)
+    render(report, console or make_console(), bool(args.report), checked_at)
     return 1 if report["errors"] else 0
 
 

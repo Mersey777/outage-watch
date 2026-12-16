@@ -2,6 +2,7 @@
 import contextlib
 import io
 import unittest
+from datetime import datetime
 from pathlib import Path
 from unittest import mock
 
@@ -68,6 +69,25 @@ class RenderTests(unittest.TestCase):
         self.assertIn("FIXTURE", show(report, fixture=True))
         self.assertNotIn("FIXTURE", show(report))
 
+    def test_a_live_title_says_when_it_was_checked_in_manila_time(self):
+        when = datetime(2026, 12, 16, 19, 42, 5, tzinfo=dashboard.MANILA)
+        self.assertEqual(
+            dashboard.make_title(checked_at=when),
+            "Outage Watch: shift dashboard, checked 2026-12-16 19:42:05 Manila time",
+        )
+
+    def test_a_short_table_keeps_its_title_on_one_line(self):
+        when = datetime(2026, 12, 16, 19, 42, 5, tzinfo=dashboard.MANILA)
+        console = dashboard.make_console(file=io.StringIO(), width=120)
+        dashboard.render({"results": [reading("A", 0)], "errors": []}, console, checked_at=when)
+        self.assertIn(dashboard.make_title(checked_at=when), console.file.getvalue())
+
+    def test_a_fixture_title_never_shows_a_time(self):
+        when = datetime(2026, 12, 16, 19, 42, 5, tzinfo=dashboard.MANILA)
+        title = dashboard.make_title(fixture=True, checked_at=when)
+        self.assertIn("FIXTURE", title)
+        self.assertNotIn("checked", title)
+
 
 class CommandLineTests(unittest.TestCase):
     def call(self, *args, report=None, targets_error=None):
@@ -85,6 +105,7 @@ class CommandLineTests(unittest.TestCase):
         self.assertTrue(run.called)
         self.assertIn("CRITICAL", out)
         self.assertNotIn("FIXTURE", out)
+        self.assertIn("Manila time", out)
 
     def test_a_broken_probe_exits_1(self):
         report = {"results": [], "errors": [{"module": "x", "error": "ValueError: bad"}]}
@@ -103,6 +124,7 @@ class CommandLineTests(unittest.TestCase):
         code, out, _, run = self.call("--report", str(FIXTURE))
         self.assertFalse(run.called)
         self.assertIn("FIXTURE", out)
+        self.assertNotIn("Manila time", out)
         critical, warn, ok = (out.index(text) for text in ("Major", "2140 ms", "74 more"))
         self.assertTrue(critical < warn < ok)
         self.assertIn("dns_lookup", out)
