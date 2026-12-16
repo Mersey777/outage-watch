@@ -1,0 +1,17 @@
+[build-system]
+requires = ["setuptools>=64"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "outagewatch"
+version = "0.2.0"
+description = "Tells the L1 support shift which outage is upstream"
+requires-python = ">=3.11"
+dynamic = ["dependencies"]
+
+[tool.setuptools.packages.find]
+include = ["outagewatch*"]
+
+# requirements.txt stays the only list of what the app needs
+[tool.setuptools.dynamic]
+dependencies = { file = ["requirements.txt"] }
