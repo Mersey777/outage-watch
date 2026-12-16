@@ -8,7 +8,12 @@ pipeline {
     PROD_DIR      = '/var/jenkins_home/outagewatch-prod'
   }
   stages {
-    stage('Checkout') { steps { checkout scm } }
+    stage('Checkout') {
+      steps {
+        sh 'rm -rf reports'  // so the Webex post never uses the last build's results
+        checkout scm
+      }
+    }
     stage('Setup') {
       steps { sh 'mkdir -p reports && python3 -m venv .venv && .venv/bin/pip install -q -r requirements-dev.txt' }
     }
@@ -19,6 +24,7 @@ pipeline {
     }
     stage('Deploy') {
       steps {
+        sh 'touch reports/deploy-started'  // tells announce.py that production may have changed
         sh 'python3 -m venv $PROD_DIR/venv && $PROD_DIR/venv/bin/pip install -q -r requirements.txt'
         // build/ and egg-info survive between builds and could reinstall a deleted probe
         sh 'rm -rf build outagewatch.egg-info'
@@ -31,7 +37,8 @@ pipeline {
         sh '$PROD_DIR/venv/bin/python $PROD_DIR/status_check.py | tee reports/smoke.txt'
         // Run from PROD_DIR so Python uses the installed package, not this checkout.
         // No pipe here: a pipe would hide a broken probe's exit code.
-        sh 'cd $PROD_DIR && venv/bin/python -m outagewatch --targets targets.json'
+        sh 'cd $PROD_DIR && venv/bin/python -m outagewatch --targets targets.json --json > "$WORKSPACE/reports/readings.json"'
+        sh 'cat reports/readings.json'
       }
     }
   }
